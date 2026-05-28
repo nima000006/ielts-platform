@@ -120,7 +120,7 @@ export interface SpeakingTopic {
 }
 
 export interface SampleAnswer {
-  band6: string;
+  band6?: string;
   band7: string;
   band8: string;
   examinerNote?: string;
@@ -255,7 +255,7 @@ export interface LinkingWordCategory {
 
 export interface SampleEssay {
   question: string;
-  band6: string;
+  band6?: string;
   band7: string;
   band8?: string;
   examinerComment?: string;
@@ -266,7 +266,7 @@ export interface WritingBandDescriptor {
   band9: string;
   band8: string;
   band7: string;
-  band6: string;
+  band6?: string;
 }
 
 // ─── Grammar ─────────────────────────────────────────────────────────────
