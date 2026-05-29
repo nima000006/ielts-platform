@@ -34,14 +34,16 @@ export interface Lesson {
 export interface VocabularyItem {
   id: string;
   word: string;
-  partOfSpeech: 'noun' | 'verb' | 'adjective' | 'adverb' | 'phrase' | 'collocation';
+  partOfSpeech: string;
   definition: string;
   example: string;
   pronunciation?: string;
   collocations?: string[];
   synonyms?: string[];
+  antonym?: string;
   topic?: string;
-  bandLevel?: 6 | 7 | 8 | 9;
+  bandLevel?: 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+  lessCommonUpgrade?: string;
 }
 
 export interface Idiom {
@@ -55,9 +57,10 @@ export interface Idiom {
 
 export interface PhrasalVerb {
   id: string;
-  verb: string;
+  phrase: string;
   meaning: string;
   example: string;
+  topic?: string;
 }
 
 // ─── Quiz ─────────────────────────────────────────────────────────────────

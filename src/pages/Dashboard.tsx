@@ -1,131 +1,197 @@
 import { Link } from 'react-router-dom';
 import { useProgress } from '../context/ProgressContext';
 import { units } from '../data/units';
+import { vocabularyItems } from '../data/unit1/vocabulary';
+import { idioms } from '../data/unit1/idioms';
 import type { SectionType } from '../types';
 
-const sectionMeta: Record<SectionType, { icon: string; color: string; desc: string }> = {
-  speaking: { icon: '🎤', color: 'from-rose-400 to-pink-600', desc: 'Criteria, topics & sample answers' },
-  reading:  { icon: '📖', color: 'from-blue-400 to-blue-600', desc: 'Skimming, scanning & question types' },
-  listening:{ icon: '🎧', color: 'from-purple-400 to-purple-600', desc: 'Strategies, transcripts & exercises' },
-  writing:  { icon: '✍️', color: 'from-green-400 to-emerald-600', desc: 'Essays, templates & band descriptors' },
-  grammar:  { icon: '📐', color: 'from-orange-400 to-amber-600', desc: 'Rules, examples & exercises' },
-  vocabulary:{ icon: '📚', color: 'from-teal-400 to-cyan-600', desc: 'Words, collocations & flashcards' },
-  idioms:   { icon: '💬', color: 'from-yellow-400 to-yellow-600', desc: 'Idioms & phrasal verbs' },
+const sectionMeta: Record<SectionType, { icon: string; color: string; gradient: string; description: string }> = {
+  speaking:   { icon: '🎤', color: 'text-rose-600',   gradient: 'from-rose-400 to-pink-500',     description: 'Part 1, 2 & 3 topics with sample answers' },
+  reading:    { icon: '📖', color: 'text-blue-600',   gradient: 'from-blue-400 to-cyan-500',     description: 'Skimming, scanning & question types' },
+  listening:  { icon: '🎧', color: 'text-purple-600', gradient: 'from-violet-400 to-purple-500', description: 'All 4 sections with strategies' },
+  writing:    { icon: '✍️', color: 'text-emerald-600', gradient: 'from-emerald-400 to-teal-500', description: 'Task 1 & Task 2 with templates' },
+  grammar:    { icon: '📐', color: 'text-orange-600', gradient: 'from-orange-400 to-amber-500',  description: 'Tenses, SVA, conditionals & more' },
+  vocabulary: { icon: '📚', color: 'text-teal-600',   gradient: 'from-teal-400 to-cyan-500',     description: 'Band-scored words with collocations' },
+  idioms:     { icon: '💬', color: 'text-amber-600',  gradient: 'from-amber-400 to-yellow-500',  description: 'Idioms, phrasal verbs & similes' },
 };
 
-const stats = [
-  { label: 'Vocabulary', icon: '📚', path: '/vocabulary' },
-  { label: 'Idioms', icon: '💬', path: '/idioms' },
-  { label: 'Speaking Criteria', icon: '🎯', path: '/speaking-criteria' },
+const tips = [
+  'Use collocations naturally — say "make a decision", not "do a decision".',
+  'In Speaking Part 2, spend 1 minute planning before you talk.',
+  'The IELTS examiner notes 5 key things: your vocabulary, grammar, fluency, coherence, and pronunciation.',
+  'In Reading, always read the questions before the passage to know what to scan for.',
+  'Band 7+ essays require complex sentences AND a range of vocabulary.',
+  'Paraphrase the question in your Writing Task 2 introduction — never copy it word-for-word.',
+  'Use hesitation fillers naturally: "That is a good question..." or "Let me think about that..."',
 ];
+
+const dailyTip = tips[new Date().getDate() % tips.length];
 
 export default function Dashboard() {
   const { progress } = useProgress();
-  const unit1 = units[0];
+  const totalWords = vocabularyItems.length;
+  const totalIdioms = idioms.length;
+  const masteredWords = progress.vocabularyMastered.length;
+  const masteredIdioms = progress.idiomsMastered.length;
+  const vocabPct = Math.round((masteredWords / totalWords) * 100);
+  const idiomPct = Math.round((masteredIdioms / totalIdioms) * 100);
 
   return (
-    <div className="p-6 max-w-5xl mx-auto space-y-8 animate-fade-in">
-      {/* Hero */}
-      <div className="bg-gradient-to-br from-blue-600 to-purple-700 rounded-2xl p-6 text-white">
-        <div className="text-2xl font-bold mb-1">Welcome to IELTS Master 🎓</div>
-        <p className="text-blue-100 text-sm mb-4">Your complete offline IELTS preparation platform. Study, practice, and achieve your target band score.</p>
-        <div className="flex flex-wrap gap-4">
-          <div className="bg-white/20 rounded-xl px-4 py-2 text-center">
-            <div className="text-2xl font-bold">{progress.totalPoints}</div>
-            <div className="text-xs text-blue-100">Points Earned</div>
+    <div className="p-4 md:p-6 max-w-5xl mx-auto space-y-6 pb-8">
+
+      {/* Welcome banner */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-5 md:p-6 text-white shadow-xl shadow-blue-500/20">
+        <div className="relative z-10">
+          <div className="text-sm font-medium text-blue-200 mb-1">Welcome back 👋</div>
+          <h1 className="text-2xl md:text-3xl font-black mb-2">IELTS Master</h1>
+          <p className="text-sm text-blue-100 mb-4 max-w-md">Your personal IELTS learning platform. Track progress, build vocabulary, and master every section.</p>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/unit/unit1/speaking"
+              className="inline-flex items-center gap-2 bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
+            >
+              🎤 Continue Speaking
+            </Link>
+            <Link
+              to="/vocabulary"
+              className="inline-flex items-center gap-2 bg-white text-blue-700 hover:bg-blue-50 text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
+            >
+              📚 Study Vocabulary
+            </Link>
           </div>
-          <div className="bg-white/20 rounded-xl px-4 py-2 text-center">
-            <div className="text-2xl font-bold">{progress.completedLessons.length}</div>
-            <div className="text-xs text-blue-100">Lessons Done</div>
+        </div>
+        {/* Decorative circles */}
+        <div className="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 pointer-events-none" />
+        <div className="absolute -right-4 -bottom-12 w-48 h-48 rounded-full bg-white/5 pointer-events-none" />
+      </div>
+
+      {/* Stats row */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {[
+          { label: 'Total Points', value: progress.totalPoints, icon: '🏆', color: 'text-yellow-600 dark:text-yellow-400', bg: 'bg-yellow-50 dark:bg-yellow-900/20' },
+          { label: 'Day Streak', value: progress.streakDays, icon: '🔥', color: 'text-orange-600 dark:text-orange-400', bg: 'bg-orange-50 dark:bg-orange-900/20' },
+          { label: 'Words Mastered', value: `${masteredWords}/${totalWords}`, icon: '📚', color: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-50 dark:bg-teal-900/20' },
+          { label: 'Lessons Done', value: progress.completedLessons.length, icon: '✅', color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-900/20' },
+        ].map(stat => (
+          <div key={stat.label} className={`${stat.bg} rounded-2xl p-4 border border-gray-100 dark:border-gray-800`}>
+            <div className="text-2xl mb-2">{stat.icon}</div>
+            <div className={`text-xl font-black ${stat.color}`}>{stat.value}</div>
+            <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 font-medium">{stat.label}</div>
           </div>
-          <div className="bg-white/20 rounded-xl px-4 py-2 text-center">
-            <div className="text-2xl font-bold">{progress.vocabularyMastered.length}</div>
-            <div className="text-xs text-blue-100">Words Mastered</div>
-          </div>
-          <div className="bg-white/20 rounded-xl px-4 py-2 text-center">
-            <div className="text-2xl font-bold">{progress.idiomsMastered.length}</div>
-            <div className="text-xs text-blue-100">Idioms Mastered</div>
-          </div>
+        ))}
+      </div>
+
+      {/* Daily tip */}
+      <div className="flex items-start gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl p-4">
+        <div className="text-2xl flex-shrink-0">💡</div>
+        <div>
+          <div className="text-xs font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wide mb-1">Daily IELTS Tip</div>
+          <p className="text-sm text-amber-800 dark:text-amber-200">{dailyTip}</p>
         </div>
       </div>
 
-      {/* Quick Links */}
-      <div>
-        <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-3">Quick Access</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {stats.map(s => (
-            <Link key={s.path} to={s.path} className="flex items-center gap-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 hover:shadow-md transition-shadow">
-              <span className="text-2xl">{s.icon}</span>
-              <span className="font-medium text-gray-800 dark:text-gray-200 text-sm">{s.label}</span>
-              <span className="ml-auto text-gray-400">→</span>
-            </Link>
-          ))}
+      {/* Progress bars */}
+      <div className="grid md:grid-cols-2 gap-4">
+        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-4">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <span className="text-lg">📚</span>
+              <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">Vocabulary Progress</span>
+            </div>
+            <span className="text-sm font-bold text-teal-600 dark:text-teal-400">{vocabPct}%</span>
+          </div>
+          <div className="h-2.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+            <div className="h-full bg-gradient-to-r from-teal-400 to-cyan-500 rounded-full transition-all duration-700" style={{ width: `${vocabPct}%` }} />
+          </div>
+          <div className="text-xs text-gray-400 dark:text-gray-500 mt-2">{masteredWords} of {totalWords} words mastered</div>
+        </div>
+
+        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-4">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <span className="text-lg">💬</span>
+              <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">Idioms Progress</span>
+            </div>
+            <span className="text-sm font-bold text-amber-600 dark:text-amber-400">{idiomPct}%</span>
+          </div>
+          <div className="h-2.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+            <div className="h-full bg-gradient-to-r from-amber-400 to-yellow-500 rounded-full transition-all duration-700" style={{ width: `${idiomPct}%` }} />
+          </div>
+          <div className="text-xs text-gray-400 dark:text-gray-500 mt-2">{masteredIdioms} of {totalIdioms} idioms mastered</div>
         </div>
       </div>
 
       {/* Units */}
       <div>
-        <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-3">Course Units</h2>
-        <div className="space-y-4">
+        <h2 className="text-base font-bold text-gray-900 dark:text-white mb-3">Course Units</h2>
+        <div className="space-y-3">
           {units.map(unit => (
-            <div key={unit.id} className={`bg-white dark:bg-gray-800 border rounded-2xl overflow-hidden ${unit.isUnlocked ? 'border-gray-200 dark:border-gray-700' : 'border-gray-100 dark:border-gray-800 opacity-60'}`}>
-              <div className="px-5 py-4 flex items-center justify-between border-b border-gray-100 dark:border-gray-700">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-gray-900 dark:text-white">{unit.title}: {unit.description}</span>
-                    {!unit.isUnlocked && <span className="text-gray-400 text-sm">🔒 Coming Soon</span>}
+            <div key={unit.id} className={`bg-white dark:bg-gray-900 rounded-2xl border ${unit.isUnlocked ? 'border-gray-200 dark:border-gray-800' : 'border-dashed border-gray-200 dark:border-gray-700 opacity-60'} overflow-hidden`}>
+              <div className="p-4">
+                <div className="flex items-start justify-between gap-3 mb-4">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500">Unit {unit.number}</span>
+                      {!unit.isUnlocked && <span className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-400 px-2 py-0.5 rounded-full">🔒 Locked</span>}
+                    </div>
+                    <h3 className="font-bold text-gray-900 dark:text-white text-base">{unit.title}</h3>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{unit.description}</p>
                   </div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{unit.topic}</p>
+                  {unit.isUnlocked && (
+                    <div className="text-xs bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 px-2.5 py-1 rounded-full font-semibold flex-shrink-0">
+                      Active
+                    </div>
+                  )}
                 </div>
+
+                {unit.isUnlocked && (
+                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2">
+                    {unit.sections.map(section => {
+                      const meta = sectionMeta[section];
+                      return (
+                        <Link
+                          key={section}
+                          to={`/unit/${unit.id}/${section}`}
+                          className="flex flex-col items-center gap-1.5 p-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group"
+                        >
+                          <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${meta.gradient} flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform duration-150`}>
+                            <span className="text-base">{meta.icon}</span>
+                          </div>
+                          <span className="text-xs text-gray-500 dark:text-gray-400 capitalize font-medium text-center leading-tight">{section}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-              {unit.isUnlocked && (
-                <div className="p-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {unit.sections.map(section => {
-                    const meta = sectionMeta[section];
-                    return (
-                      <Link
-                        key={section}
-                        to={`/unit/${unit.id}/${section}`}
-                        className="group flex flex-col items-center gap-1 p-3 rounded-xl border border-gray-100 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-sm transition-all text-center"
-                      >
-                        <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${meta.color} flex items-center justify-center text-lg shadow-sm group-hover:scale-110 transition-transform`}>
-                          {meta.icon}
-                        </div>
-                        <div className="text-xs font-semibold text-gray-700 dark:text-gray-300 capitalize">{section}</div>
-                        <div className="text-xs text-gray-400 leading-tight hidden sm:block">{meta.desc}</div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
             </div>
           ))}
         </div>
       </div>
 
-      {/* IELTS Info */}
-      <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-5">
-        <h2 className="text-base font-bold text-gray-900 dark:text-white mb-3">📋 IELTS Test Overview</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-gray-600 dark:text-gray-400">
-          <div>
-            <div className="font-semibold text-gray-800 dark:text-gray-200 mb-2">Academic Module</div>
-            <ul className="space-y-1">
-              <li>📖 Reading: 60 min — 40 questions — 3 passages</li>
-              <li>🎧 Listening: 30+10 min — 40 questions — 4 sections</li>
-              <li>✍️ Writing: 60 min — Task 1 (150w) + Task 2 (250w)</li>
-              <li>🎤 Speaking: 11-14 min — 3 parts — face to face</li>
-            </ul>
-          </div>
-          <div>
-            <div className="font-semibold text-gray-800 dark:text-gray-200 mb-2">Band Score Guide</div>
-            <ul className="space-y-1">
-              <li>🏆 Band 9 — Expert user</li>
-              <li>⭐ Band 8 — Very good user</li>
-              <li>📈 Band 7 — Good user</li>
-              <li>📚 Band 6 — Competent user</li>
-              <li>🌱 Band 5 — Modest user</li>
-            </ul>
-          </div>
+      {/* Quick reference links */}
+      <div>
+        <h2 className="text-base font-bold text-gray-900 dark:text-white mb-3">Quick Reference</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {[
+            { to: '/vocabulary', icon: '📚', label: 'All Vocabulary', desc: `${totalWords} IELTS words`, gradient: 'from-teal-400 to-cyan-500' },
+            { to: '/idioms', icon: '💬', label: 'All Idioms', desc: `${totalIdioms} idioms & phrases`, gradient: 'from-amber-400 to-yellow-500' },
+            { to: '/speaking-criteria', icon: '🎯', label: 'Speaking Criteria', desc: '4 band descriptors', gradient: 'from-rose-400 to-pink-500' },
+          ].map(card => (
+            <Link
+              key={card.to}
+              to={card.to}
+              className="flex items-center gap-3 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-4 hover:shadow-md dark:hover:shadow-black/20 transition-all duration-200 group"
+            >
+              <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${card.gradient} flex items-center justify-center text-lg shadow-sm group-hover:scale-110 transition-transform duration-150 flex-shrink-0`}>
+                {card.icon}
+              </div>
+              <div>
+                <div className="text-sm font-semibold text-gray-900 dark:text-white">{card.label}</div>
+                <div className="text-xs text-gray-400 dark:text-gray-500">{card.desc}</div>
+              </div>
+            </Link>
+          ))}
         </div>
       </div>
     </div>

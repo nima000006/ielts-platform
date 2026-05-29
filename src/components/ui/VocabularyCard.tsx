@@ -13,11 +13,12 @@ const posColors: Record<string, string> = {
   collocation: 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300',
 };
 
-const bandColors: Record<number, string> = {
-  6: 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400',
-  7: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300',
-  8: 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300',
-  9: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
+const bandColors: Record<string, string> = {
+  A2: 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400',
+  B1: 'bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300',
+  B2: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300',
+  C1: 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300',
+  C2: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
 };
 
 export default function VocabularyCard({ item }: Props) {
@@ -36,35 +37,33 @@ export default function VocabularyCard({ item }: Props) {
           <div className="flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-bold text-gray-900 dark:text-white text-base">{item.word}</span>
-              <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${posColors[item.partOfSpeech] || posColors.noun}`}>
+              <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${posColors[item.partOfSpeech] ?? posColors.noun}`}>
                 {item.partOfSpeech}
               </span>
               {item.bandLevel && (
-                <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${bandColors[item.bandLevel]}`}>
-                  Band {item.bandLevel}+
+                <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${bandColors[item.bandLevel] ?? ''}`}>
+                  {item.bandLevel}
                 </span>
               )}
-              {mastered && <span className="text-green-500 text-sm">✓ Mastered</span>}
+              {mastered && <span className="text-green-500 text-sm font-medium">Mastered</span>}
             </div>
             <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{item.definition}</p>
           </div>
           <button
             onClick={() => setExpanded(e => !e)}
-            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-sm"
+            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-sm flex-shrink-0"
           >
             {expanded ? '▲' : '▼'}
           </button>
         </div>
 
-        {/* Example always visible */}
         <div className="mt-2 text-sm italic text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-700/50 rounded-lg px-3 py-2">
-          "{item.example}"
+          &quot;{item.example}&quot;
         </div>
       </div>
 
-      {/* Expanded details */}
       {expanded && (
-        <div className="px-4 pb-4 space-y-3 border-t border-gray-100 dark:border-gray-700 pt-3 animate-fade-in">
+        <div className="px-4 pb-4 space-y-3 border-t border-gray-100 dark:border-gray-700 pt-3">
           {item.collocations && item.collocations.length > 0 && (
             <div>
               <div className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Common Collocations</div>
@@ -85,6 +84,17 @@ export default function VocabularyCard({ item }: Props) {
               </div>
             </div>
           )}
+          {item.antonym && (
+            <div>
+              <div className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Antonym</div>
+              <span className="text-xs bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 px-2 py-0.5 rounded-full">{item.antonym}</span>
+            </div>
+          )}
+          {item.lessCommonUpgrade && (
+            <div className="text-xs bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2">
+              <span className="font-semibold">Band upgrade: </span>{item.lessCommonUpgrade}
+            </div>
+          )}
           <button
             onClick={() => masterVocabulary(item.id)}
             className={`w-full py-2 rounded-lg text-sm font-medium transition-colors ${
@@ -93,7 +103,7 @@ export default function VocabularyCard({ item }: Props) {
                 : 'bg-blue-600 hover:bg-blue-700 text-white'
             }`}
           >
-            {mastered ? '✓ Mastered!' : 'Mark as Mastered +5pts'}
+            {mastered ? 'Mastered!' : 'Mark as Mastered +5pts'}
           </button>
         </div>
       )}

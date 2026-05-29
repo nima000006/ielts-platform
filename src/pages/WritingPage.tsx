@@ -1,122 +1,252 @@
 import { useState } from 'react';
 import { writingLessons, writingBandDescriptors, linkingWords } from '../data/unit1/writing';
 import TipBox from '../components/ui/TipBox';
-import QuizComponent from '../components/ui/QuizComponent';
-import type { QuizQuestion } from '../types';
 
-const tabs = ['Lessons', 'Templates', 'Linking Words', 'Sample Essays', 'Band Descriptors', 'Quiz'];
+const tabs = ['Lessons', 'Templates', 'Linking Words', 'Band Descriptors'];
 
-const quizQuestions: QuizQuestion[] = [
-  { id: 'wq1', type: 'multiple-choice', question: 'Task 2 requires a minimum of how many words?', options: [{ id: 'A', text: '150 words' }, { id: 'B', text: '200 words' }, { id: 'C', text: '250 words' }, { id: 'D', text: '300 words' }], correctAnswer: 'C', explanation: 'IELTS Writing Task 2 requires a minimum of 250 words. Task 1 requires 150 words.' },
-  { id: 'wq2', type: 'multiple-choice', question: 'Which linking word introduces a CONTRAST?', options: [{ id: 'A', text: 'Furthermore' }, { id: 'B', text: 'Therefore' }, { id: 'C', text: 'Nevertheless' }, { id: 'D', text: 'Similarly' }], correctAnswer: 'C', explanation: '"Nevertheless" introduces a contrast or concession. "Furthermore" adds information; "Therefore" shows result; "Similarly" compares.' },
-  { id: 'wq3', type: 'multiple-choice', question: 'In an opinion essay, your thesis statement should appear in the:', options: [{ id: 'A', text: 'Second body paragraph' }, { id: 'B', text: 'Conclusion only' }, { id: 'C', text: 'Introduction AND conclusion' }, { id: 'D', text: 'First body paragraph' }], correctAnswer: 'C', explanation: 'Your opinion (thesis) must be clear in BOTH the introduction and the conclusion. This ensures clarity and coherence.' },
-  { id: 'wq4', type: 'multiple-choice', question: 'Which of the following is a COMMON MISTAKE in IELTS writing?', options: [{ id: 'A', text: 'Using linking words' }, { id: 'B', text: 'Including specific examples' }, { id: 'C', text: 'Copying the question word-for-word in the introduction' }, { id: 'D', text: 'Writing four paragraphs' }], correctAnswer: 'C', explanation: 'Copying the question is penalised. You must PARAPHRASE the question in your own words in the introduction.' },
-  { id: 'wq5', type: 'multiple-choice', question: 'Task 2 is worth _____ than Task 1.', options: [{ id: 'A', text: 'The same' }, { id: 'B', text: 'Less' }, { id: 'C', text: 'More' }, { id: 'D', text: 'Double' }], correctAnswer: 'C', explanation: 'Task 2 is worth MORE marks than Task 1. Spend about 40 minutes on Task 2 and 20 minutes on Task 1.' },
-];
+const taskBadge: Record<string, string> = {
+  task1: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  task2: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
+};
 
 export default function WritingPage() {
   const [activeTab, setActiveTab] = useState(0);
-  const [activeLesson, setActiveLesson] = useState(0);
-  const [essayBand, setEssayBand] = useState<'band6' | 'band7' | 'band8'>('band7');
-  const [expandedTemplate, setExpandedTemplate] = useState<number | null>(null);
+  const [activeLessonIdx, setActiveLessonIdx] = useState(0);
+  const [expandedStep, setExpandedStep] = useState<number | null>(0);
+  const [showSample, setShowSample] = useState<'band7' | 'band8' | null>(null);
+  const [showTemplate, setShowTemplate] = useState<number | null>(0);
 
-  const lesson = writingLessons[activeLesson];
+  const lesson = writingLessons[activeLessonIdx];
 
   return (
     <div className="p-4 md:p-6 max-w-4xl mx-auto animate-fade-in">
+      {/* Header */}
       <div className="mb-6 flex items-center gap-3">
         <span className="text-3xl">✍️</span>
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Writing</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">Task 1 (150w, 20min) + Task 2 (250w, 40min)</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Task 1 &amp; Task 2 — Structure, templates &amp; band-score guidance</p>
         </div>
       </div>
 
-      <div className="flex gap-1 overflow-x-auto pb-2 mb-6">
+      {/* Quick tips */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+        {[
+          { icon: '⏱️', label: 'Task 1', value: '20 min', sub: '150 words min' },
+          { icon: '🎯', label: 'Task 2', value: '40 min', sub: '250 words min' },
+          { icon: '📊', label: 'Task 2 Weight', value: '⅔', sub: 'of writing score' },
+          { icon: '🔤', label: 'Paraphrase', value: 'Always', sub: 'never copy question' },
+        ].map(item => (
+          <div key={item.label} className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-3 text-center">
+            <div className="text-xl mb-1">{item.icon}</div>
+            <div className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide">{item.label}</div>
+            <div className="text-base font-black text-gray-900 dark:text-white">{item.value}</div>
+            <div className="text-xs text-gray-400 dark:text-gray-500">{item.sub}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Tabs */}
+      <div className="flex gap-1 bg-gray-100 dark:bg-gray-800 rounded-xl p-1 mb-5 overflow-x-auto">
         {tabs.map((tab, i) => (
-          <button key={tab} onClick={() => setActiveTab(i)}
-            className={`px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${activeTab === i ? 'bg-green-500 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400'}`}>
+          <button
+            key={tab}
+            onClick={() => setActiveTab(i)}
+            className={`flex-shrink-0 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+              activeTab === i
+                ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
+                : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
+            }`}
+          >
             {tab}
           </button>
         ))}
       </div>
 
-      {/* Lessons */}
+      {/* ── LESSONS TAB ─────────────────────────────────────────────── */}
       {activeTab === 0 && (
         <div className="space-y-5">
+          {/* Lesson selector */}
           <div className="flex gap-2 flex-wrap">
             {writingLessons.map((l, i) => (
-              <button key={l.id} onClick={() => setActiveLesson(i)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors ${activeLesson === i ? 'bg-green-500 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400'}`}>
-                {l.task.toUpperCase()}: {l.questionType}
+              <button
+                key={l.id}
+                onClick={() => { setActiveLessonIdx(i); setExpandedStep(0); setShowSample(null); }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+                  activeLessonIdx === i
+                    ? 'bg-emerald-600 text-white border-emerald-600'
+                    : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-transparent'
+                }`}
+              >
+                {l.title}
               </button>
             ))}
           </div>
-          <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-5">
-            <div className="flex items-center gap-2 mb-2">
-              <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${lesson.task === 'task2' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'}`}>
-                {lesson.task.toUpperCase()}
-              </span>
-              <span className="text-xs text-gray-500 dark:text-gray-400">{lesson.questionType}</span>
-            </div>
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{lesson.title}</h2>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">{lesson.description}</p>
 
-            {/* Structure Steps */}
-            <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Essay Structure</h3>
-            <div className="space-y-3">
-              {lesson.structure.map(step => (
-                <div key={step.step} className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4 border-l-4 border-green-400">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="w-6 h-6 bg-green-500 text-white rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0">{step.step}</span>
-                    <span className="font-semibold text-gray-900 dark:text-white text-sm">{step.name}</span>
+          {lesson && (
+            <>
+              {/* Lesson header */}
+              <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-900/20 dark:to-teal-900/20 rounded-2xl border border-emerald-200 dark:border-emerald-800 p-5">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full uppercase tracking-wide ${taskBadge[lesson.task]}`}>
+                    {lesson.task === 'task1' ? 'Task 1' : 'Task 2'}
+                  </span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">{lesson.questionType}</span>
+                </div>
+                <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{lesson.title}</h2>
+                <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{lesson.description}</p>
+              </div>
+
+              {/* Structure steps */}
+              <div>
+                <h3 className="text-sm font-bold text-gray-700 dark:text-gray-200 uppercase tracking-wide mb-3">📋 Essay Structure</h3>
+                <div className="space-y-2">
+                  {lesson.structure.map((step, idx) => {
+                    const isOpen = expandedStep === idx;
+                    return (
+                      <div key={step.step} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+                        <button
+                          onClick={() => setExpandedStep(isOpen ? null : idx)}
+                          className="w-full text-left px-4 py-3 flex items-center gap-3"
+                        >
+                          <div className="w-7 h-7 rounded-lg bg-emerald-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+                            {step.step}
+                          </div>
+                          <span className="font-semibold text-sm text-gray-800 dark:text-gray-100 flex-1">{step.name}</span>
+                          <span className="text-gray-400 text-xs">{isOpen ? '▲' : '▼'}</span>
+                        </button>
+                        {isOpen && (
+                          <div className="px-4 pb-4 space-y-3 border-t border-gray-100 dark:border-gray-700 pt-3">
+                            <p className="text-sm text-gray-600 dark:text-gray-400">{step.description}</p>
+                            {step.example && (
+                              <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-3">
+                                <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Example</div>
+                                <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">{step.example}</p>
+                              </div>
+                            )}
+                            {step.linkingPhrases && step.linkingPhrases.length > 0 && (
+                              <div>
+                                <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Useful Phrases</div>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {step.linkingPhrases.map(phrase => (
+                                    <span key={phrase} className="text-xs bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-full">
+                                      {phrase}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Sample essay question */}
+              {lesson.sampleEssay && (
+                <div>
+                  <h3 className="text-sm font-bold text-gray-700 dark:text-gray-200 uppercase tracking-wide mb-3">📝 Sample Essay</h3>
+                  <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4 mb-3">
+                    <div className="text-xs font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wide mb-1">Question</div>
+                    <p className="text-sm text-amber-800 dark:text-amber-200 italic">{lesson.sampleEssay.question}</p>
                   </div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{step.description}</p>
-                  <div className="bg-white dark:bg-gray-700 rounded-lg p-3 text-xs text-gray-700 dark:text-gray-300 italic">
-                    {step.example}
+                  <div className="flex gap-2 mb-3">
+                    {(['band7', 'band8'] as const).map(band => (
+                      lesson.sampleEssay[band] && (
+                        <button
+                          key={band}
+                          onClick={() => setShowSample(showSample === band ? null : band)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                            showSample === band
+                              ? band === 'band8' ? 'bg-orange-500 text-white' : 'bg-yellow-500 text-white'
+                              : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400'
+                          }`}
+                        >
+                          {band === 'band7' ? 'Band 7' : 'Band 8'} Sample
+                        </button>
+                      )
+                    ))}
                   </div>
-                  {step.linkingPhrases && (
-                    <div className="flex flex-wrap gap-1 mt-2">
-                      {step.linkingPhrases.map(p => (
-                        <span key={p} className="text-xs bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 px-2 py-0.5 rounded-full">{p}</span>
-                      ))}
+                  {showSample && lesson.sampleEssay[showSample] && (
+                    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+                      <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">
+                        {lesson.sampleEssay[showSample]}
+                      </p>
+                      {lesson.sampleEssay.examinerComment && (
+                        <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700">
+                          <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Examiner Note</div>
+                          <p className="text-xs italic text-gray-500 dark:text-gray-400">{lesson.sampleEssay.examinerComment}</p>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
-              ))}
-            </div>
+              )}
 
-            <TipBox type="warning" title="Common Mistakes">
-              <ul className="space-y-1">{lesson.commonMistakes.map((m, i) => <li key={i}>❌ {m}</li>)}</ul>
-            </TipBox>
-            <TipBox type="tip" title="Expert Tips">
-              <ul className="space-y-1">{lesson.tips.map((t, i) => <li key={i}>💡 {t}</li>)}</ul>
-            </TipBox>
-          </div>
+              {/* Common mistakes */}
+              {lesson.commonMistakes && lesson.commonMistakes.length > 0 && (
+                <TipBox type="warning" title="Common Mistakes to Avoid">
+                  <ul className="space-y-1.5">
+                    {lesson.commonMistakes.map((m, i) => (
+                      <li key={i} className="flex gap-2 items-start text-sm">
+                        <span className="flex-shrink-0 text-red-400">✗</span>
+                        <span>{m}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </TipBox>
+              )}
+            </>
+          )}
         </div>
       )}
 
-      {/* Templates */}
+      {/* ── TEMPLATES TAB ───────────────────────────────────────────── */}
       {activeTab === 1 && (
         <div className="space-y-4">
-          <TipBox type="info" title="How to Use Templates">
-            Templates give you a STRUCTURE — not a script to memorise. Learn the structure, then fill in your own ideas and examples. Examiners can spot memorised templates.
+          <TipBox type="tip" title="How to Use Templates">
+            Memorise the structure — not the words. The template gives you a scaffold; your own ideas and vocabulary fill it. Never write a memorised essay — examiners are trained to spot them.
           </TipBox>
-          {writingLessons.flatMap(l => l.templates).map((template, i) => (
-            <div key={i} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-              <button onClick={() => setExpandedTemplate(expandedTemplate === i ? null : i)}
-                className="w-full px-5 py-4 flex items-center justify-between text-left">
-                <div>
-                  <div className="font-semibold text-gray-900 dark:text-white text-sm">{template.name}</div>
-                  <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{template.notes}</div>
-                </div>
-                <span className="text-gray-400">{expandedTemplate === i ? '▲' : '▼'}</span>
+
+          {/* Lesson selector */}
+          <div className="flex gap-2 flex-wrap">
+            {writingLessons.map((l, i) => (
+              <button
+                key={l.id}
+                onClick={() => setActiveLessonIdx(i)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+                  activeLessonIdx === i
+                    ? 'bg-purple-600 text-white border-purple-600'
+                    : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-transparent'
+                }`}
+              >
+                {l.title}
               </button>
-              {expandedTemplate === i && (
-                <div className="px-5 pb-5 animate-fade-in">
-                  <pre className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4 text-xs text-gray-700 dark:text-gray-300 whitespace-pre-wrap leading-relaxed font-mono">
-                    {template.template}
-                  </pre>
+            ))}
+          </div>
+
+          {lesson && lesson.templates.map((tpl, idx) => (
+            <div key={idx} className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+              <button
+                onClick={() => setShowTemplate(showTemplate === idx ? null : idx)}
+                className="w-full text-left px-5 py-4 flex items-center justify-between"
+              >
+                <span className="font-semibold text-sm text-gray-900 dark:text-white">{tpl.name}</span>
+                <span className="text-gray-400 text-xs">{showTemplate === idx ? '▲' : '▼'}</span>
+              </button>
+              {showTemplate === idx && (
+                <div className="px-5 pb-5 border-t border-gray-100 dark:border-gray-700 pt-4 space-y-3">
+                  <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4">
+                    <pre className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap font-mono leading-relaxed text-xs">{tpl.template}</pre>
+                  </div>
+                  {tpl.notes && (
+                    <div className="flex gap-2 items-start text-xs text-gray-500 dark:text-gray-400 bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3">
+                      <span>📌</span>
+                      <span>{tpl.notes}</span>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -124,88 +254,53 @@ export default function WritingPage() {
         </div>
       )}
 
-      {/* Linking Words */}
+      {/* ── LINKING WORDS TAB ───────────────────────────────────────── */}
       {activeTab === 2 && (
         <div className="space-y-4">
-          <TipBox type="tip" title="Using Linking Words Effectively">
-            Don't just use "In addition" repeatedly. Vary your linkers and make sure they fit the LOGICAL relationship between your sentences.
+          <TipBox type="info" title="Using Linking Words Correctly">
+            Overusing "Furthermore" and "Moreover" at the start of every sentence looks formulaic. Vary your linking devices — use pronouns, relative clauses, and subordinators too.
           </TipBox>
-          <div className="grid gap-4">
-            {linkingWords.map(cat => (
-              <div key={cat.category} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
-                <h3 className="font-semibold text-gray-900 dark:text-white text-sm mb-2">{cat.category}</h3>
-                <div className="flex flex-wrap gap-1.5">
-                  {cat.words.map(w => (
-                    <span key={w} className="text-xs bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800 px-2 py-0.5 rounded-full">{w}</span>
+          {linkingWords.map(cat => (
+            <div key={cat.category} className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
+              <h3 className="text-sm font-bold text-gray-700 dark:text-gray-200 mb-3 capitalize">{cat.category}</h3>
+              <div className="flex flex-wrap gap-2">
+                {cat.words.map(word => (
+                  <span key={word} className="text-xs bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-800 px-2.5 py-1 rounded-full font-medium">
+                    {word}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── BAND DESCRIPTORS TAB ────────────────────────────────────── */}
+      {activeTab === 3 && (
+        <div className="space-y-4">
+          <TipBox type="info" title="The 4 Writing Criteria">
+            Your IELTS Writing score is based on: Task Achievement/Response (25%), Coherence &amp; Cohesion (25%), Lexical Resource (25%), and Grammatical Range &amp; Accuracy (25%).
+          </TipBox>
+          <div className="space-y-3">
+            {writingBandDescriptors.map(desc => (
+              <div key={desc.criterion} className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
+                <h3 className="text-sm font-bold text-gray-900 dark:text-white mb-3">{desc.criterion}</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {[{band: 'Band 9', text: desc.band9, color: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-800 dark:text-green-200'},
+                    {band: 'Band 8', text: desc.band8, color: 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200'},
+                    {band: 'Band 7', text: desc.band7, color: 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800 text-yellow-800 dark:text-yellow-200'},
+                    ...(desc.band6 ? [{band: 'Band 6', text: desc.band6, color: 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800 text-orange-800 dark:text-orange-200'}] : [])
+                  ].map(b => (
+                    <div key={b.band} className={"rounded-xl border p-3 " + b.color}>
+                      <div className="text-xs font-bold mb-1 opacity-70">{b.band}</div>
+                      <p className="text-xs leading-relaxed">{b.text}</p>
+                    </div>
                   ))}
                 </div>
               </div>
             ))}
           </div>
         </div>
-      )}
-
-      {/* Sample Essays */}
-      {activeTab === 3 && (
-        <div className="space-y-5">
-          {writingLessons.map(l => (
-            <div key={l.id} className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-5">
-              <div className="text-xs text-gray-500 dark:text-gray-400 mb-2 italic">Question:</div>
-              <p className="text-sm font-medium text-gray-800 dark:text-gray-200 mb-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl px-4 py-3">
-                {l.sampleEssay.question}
-              </p>
-              <div className="flex gap-2 mb-3">
-                {(['band6', 'band7', 'band8'] as const).map(b => (
-                  l.sampleEssay[b] && (
-                    <button key={b} onClick={() => setEssayBand(b)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${essayBand === b ? (b === 'band8' ? 'bg-green-500 text-white' : b === 'band7' ? 'bg-blue-500 text-white' : 'bg-yellow-500 text-white') : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400'}`}>
-                      {b === 'band6' ? 'Band 6' : b === 'band7' ? 'Band 7' : 'Band 8+'}
-                    </button>
-                  )
-                ))}
-              </div>
-              {l.sampleEssay[essayBand] && (
-                <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4 text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
-                  {l.sampleEssay[essayBand]}
-                </div>
-              )}
-              {l.sampleEssay.examinerComment && (
-                <TipBox type="info" title="Examiner Comment">
-                  {l.sampleEssay.examinerComment}
-                </TipBox>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Band Descriptors */}
-      {activeTab === 4 && (
-        <div className="space-y-4">
-          <TipBox type="info" title="4 Writing Criteria">
-            IELTS Writing is marked on 4 equal criteria. Each is worth 25% of your Task score.
-          </TipBox>
-          {writingBandDescriptors.map(desc => (
-            <div key={desc.criterion} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-              <div className="bg-gradient-to-r from-green-500 to-emerald-600 px-4 py-3">
-                <h3 className="font-bold text-white text-sm">{desc.criterion}</h3>
-              </div>
-              <div className="divide-y divide-gray-100 dark:divide-gray-700">
-                {[{ band: 'Band 9', text: desc.band9, color: 'text-green-600 dark:text-green-400' }, { band: 'Band 8', text: desc.band8, color: 'text-blue-600 dark:text-blue-400' }, { band: 'Band 7', text: desc.band7, color: 'text-yellow-600 dark:text-yellow-400' }, { band: 'Band 6', text: desc.band6, color: 'text-orange-600 dark:text-orange-400' }].map(b => (
-                  <div key={b.band} className="px-4 py-3 flex gap-3">
-                    <span className={`text-xs font-bold flex-shrink-0 ${b.color}`}>{b.band}</span>
-                    <p className="text-xs text-gray-600 dark:text-gray-400">{b.text}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Quiz */}
-      {activeTab === 5 && (
-        <QuizComponent quizId="writing-quiz-1" title="Writing Quiz" questions={quizQuestions} />
       )}
     </div>
   );

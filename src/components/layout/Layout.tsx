@@ -16,8 +16,11 @@ export default function Layout() {
       {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-black/50" onClick={() => setSidebarOpen(false)} />
-          <div className="relative z-50 h-full">
+          <div
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            onClick={() => setSidebarOpen(false)}
+          />
+          <div className="relative z-50 h-full w-64">
             <Sidebar onClose={() => setSidebarOpen(false)} />
           </div>
         </div>
@@ -25,10 +28,7 @@ export default function Layout() {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <Header
-          title="IELTS Master Platform"
-          onMenuClick={() => setSidebarOpen(true)}
-        />
+        <Header onMenuClick={() => setSidebarOpen(true)} />
         <main className="flex-1 overflow-y-auto">
           <Outlet />
         </main>
