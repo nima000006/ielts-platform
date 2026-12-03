@@ -1,0 +1,50 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "review/spa-direct-routes": false
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/unit/unit1/speaking",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/unit/unit1/reading",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/unit/unit1/listening",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/unit/unit1/writing",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/unit/unit1/grammar",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/unit/unit1/vocabulary",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/unit/unit1/idioms",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/vocabulary",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/idioms",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/speaking-criteria",
+      "destination": "/index.html"
+    }
+  ]
+}
