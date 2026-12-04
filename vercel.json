@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "review/spa-direct-routes": false
+      "review/spa-direct-routes": false,
+      "review/ielts-root-assets": false
     }
   },
   "rewrites": [
